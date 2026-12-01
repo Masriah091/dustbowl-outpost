@@ -1,14 +1,17 @@
-// main.ts — Dustbowl Outpost entrypoint (copy-pattern).
-// The game itself lives in game/ and was rendered by its own code; this file
-// only carries the finished files into the output directory and asks the
-// kit's buildDossier to describe them. It renders nothing.
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { buildDossier } from './vendor/makefun-game.ts';
+// GLOAMMIRE — hand-in entrypoint (copy pattern, authored for this repo)
+// Copies the finished game + screenshots into MAKEFUN_OUTPUT_DIR and
+// writes a make.fun dossier describing exactly what was handed in.
+import { cpSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { buildDossier } from "./vendor/makefun-game.ts";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const outDir = resolve(process.env.MAKEFUN_OUTPUT_DIR || '/output');
+const repoRoot = dirname(fileURLToPath(import.meta.url));
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+
+mkdirSync(outDir, { recursive: true });
+cpSync(join(repoRoot, "game"), join(outDir, "game"), { recursive: true });
+cpSync(join(repoRoot, "screenshots"), join(outDir, "screenshots"), { recursive: true });
 
 const caps = {
   text_max_bytes: 163840,
@@ -18,16 +21,19 @@ const caps = {
   game_path_max_bytes: 1000,
 };
 
-mkdirSync(outDir, { recursive: true });
-for (const part of ['game', 'screenshots']) {
-  const src = join(here, part);
-  if (existsSync(src)) cpSync(src, join(outDir, part), { recursive: true });
+function countHandedIn(dir: string): number {
+  let n = 0;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    n += entry.isDirectory() ? countHandedIn(join(dir, entry.name)) : 1;
+  }
+  return n;
 }
 
-try {
-  const dossier = buildDossier(outDir, caps);
-  writeFileSync(join(outDir, 'dossier.json'), dossier);
-} catch (err) {
-  console.error(err instanceof Error ? err.message : String(err));
-  process.exit(1);
+function reportHandIn(outDir: string, dossierSize: number): void {
+  const files = countHandedIn(join(outDir, "game")) + countHandedIn(join(outDir, "screenshots"));
+  console.log(`GLOAMMIRE hand-in: ${files} game+screenshot files copied to ${outDir}, dossier of ${dossierSize} bytes written.`);
 }
+
+const dossierBytes = buildDossier(outDir, caps);
+writeFileSync(join(outDir, "dossier.json"), dossierBytes);
+reportHandIn(outDir, dossierBytes.length);

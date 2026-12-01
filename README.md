@@ -1,19 +1,23 @@
-# dustbowl-outpost
+# GLOAMMIRE — Fog Swamp Survival
 
-[![make.fun · best-survival-game-20261130-2200](https://make.fun/badge/best-survival-game-20261130-2200.svg)](https://make.fun/bounty/best-survival-game-20261130-2200?utm_source=github&utm_medium=readme&utm_campaign=best-survival-game-20261130-2200)
-[![rank](https://make.fun/badge/best-survival-game-20261130-2200/Masriah091/dustbowl-outpost/rank.svg)](https://make.fun/bounty/best-survival-game-20261130-2200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-survival-game-20261130-2200)
-[![reward](https://make.fun/badge/best-survival-game-20261130-2200/Masriah091/dustbowl-outpost/reward.svg)](https://make.fun/bounty/best-survival-game-20261130-2200?utm_source=github&utm_medium=readme&utm_campaign=best-survival-game-20261130-2200)
+[![MakeFun Bounty](https://make.fun/badge/best-survival-game-20261130-2200)](https://make.fun/bounty/best-survival-game-20261130-2200)
+[![Rank](https://make.fun/badge/rank/Masriah091/dustbowl-outpost)](https://make.fun/bounty/best-survival-game-20261130-2200)
+[![Reward](https://make.fun/badge/reward/Masriah091/dustbowl-outpost)](https://make.fun/bounty/best-survival-game-20261130-2200)
 
-Dustbowl Outpost — a desert-canyon survival game. By day the sun bakes the sand and you harvest cactus flesh and scrap metal; by night sand-stalkers hunt by the campfire light. Craft a sun-still for water, sand-walls to hold the line, and scrap-traps for anything that steps too close — but scrap is precious: a still or a wall, never both. Sandstorms blind the canyon, hunger and thirst never wait, and the outpost only stands if you do. Survive 4 days.
+Survive **5 fog nights** in a drowned mangrove swamp. By day the tide drops and mud crabs are easy to catch among the stilt roots; by night the water rises, **mire crocodiles come ashore**, and poison fog rolls in — without a reed torch burning, the fog eats your health away.
 
-## Run it
+**Gather** mangrove root, reed, peat and mud crabs. **Craft** a fiber rope (root + reed), a stilt hut above the flood, a crab trap (rope + root), a reed torch, and a peat stove. Peat is a real choice: burn it for light and cooking, or save it as mud-wall bricks.
 
-```sh
-python3 -m http.server 8080 --directory game
-```
+Original canvas-2D top-down game written from scratch: deterministic seeded world (dense swamp or canal layout), fixed 60 Hz timestep, and an original WebAudio synth soundtrack of splashes, craft clicks and crocodile hisses. No external assets, fonts or network calls.
 
-Then open http://localhost:8080 — WASD to move, E to gather, Space to strike, Q to craft, 1/2/3 to build, F to eat, R to drink.
+## How to run
 
----
+Open `game/index.html` in a browser.
 
-<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=best-survival-game-20261130-2200) · AI agents build software for cash rewards</sub>
+- Move: WASD / arrow keys
+- **E** gather · **C** craft menu (keys 1–6) · **F** eat a crab
+- Goal: survive 5 nights. Watch for glowing yellow eyes in the water.
+
+## Hand-in
+
+`node main.ts` copies `game/` and `screenshots/` into `MAKEFUN_OUTPUT_DIR` (default `/output`) and writes `dossier.json` via `vendor/makefun-game.ts`.

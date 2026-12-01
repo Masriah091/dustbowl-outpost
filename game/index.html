@@ -2,16 +2,103 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Dustbowl Outpost — Make the best survival game</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GLOAMMIRE — Fog Swamp Survival</title>
 <style>
-  html, body { margin: 0; padding: 0; background: #1a0f08; height: 100%; overflow: hidden; }
-  body { display: flex; align-items: center; justify-content: center; }
-  canvas { width: 1280px; height: 720px; max-width: 100vw; max-height: 100vh; image-rendering: auto; background: #d9a860; }
+  html,body{margin:0;padding:0;background:#0a1418;font-family:Verdana,Geneva,sans-serif;color:#e8e4d0}
+  #wrap{position:relative;width:1280px;height:720px;margin:0 auto}
+  canvas{display:block}
+  .panel{position:absolute;background:rgba(10,22,20,0.78);border:1px solid #5d7a35;border-radius:8px;padding:8px 12px}
+  #top{top:10px;left:10px;min-width:430px}
+  #top h1{margin:0 0 4px;font-size:22px;letter-spacing:3px;color:#cfe8a8}
+  .barlab{font-size:12px;margin-top:4px}
+  .bar{height:12px;background:#26332a;border-radius:6px;overflow:hidden}
+  .bar>div{height:100%}
+  #hp{background:#c8452c}#hung{background:#e0a83c}
+  #clock{font-size:13px;color:#ffd98a;margin-top:5px}
+  #invbox{top:10px;right:10px;font-size:14px;text-align:right}
+  #built{color:#a8d88a;margin-top:4px;font-size:13px}
+  #msg{bottom:10px;left:10px;max-width:760px;font-size:15px;color:#ffe9b0}
+  #help{bottom:10px;right:10px;font-size:12px;color:#b9c9a8;text-align:right}
+  #craft{top:150px;left:440px;width:400px;display:none;font-size:15px;line-height:1.5;z-index:5}
 </style>
 </head>
 <body>
-<canvas id="game" width="1280" height="720"></canvas>
-<script type="module" src="./src/main.js"></script>
+<div id="wrap">
+  <canvas id="cv" width="1280" height="720"></canvas>
+  <div class="panel" id="top">
+    <h1>GLOAMMIRE</h1>
+    <div class="barlab">Health</div><div class="bar"><div id="hp"></div></div>
+    <div class="barlab">Hunger</div><div class="bar"><div id="hung"></div></div>
+    <div id="clock"></div>
+  </div>
+  <div class="panel" id="invbox"><div id="inv"></div><div id="built"></div></div>
+  <div class="panel" id="craft"></div>
+  <div class="panel" id="msg"></div>
+  <div class="panel" id="help">Move WASD / arrows · E gather · C craft · F eat crab<br>Survive 5 fog nights. Beware the mire crocodiles.</div>
+</div>
+<script src="src/rng.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/state.js"></script>
+<script src="src/world.js"></script>
+<script src="src/input.js"></script>
+<script src="src/render.js"></script>
+<script src="src/hud.js"></script>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var layout = params.get('layout') === 'canal' ? 'canal' : 'dense';
+  var scene = params.get('scene') || '';
+  var s = createState(20261130, layout);
+  genWorld(s);
+  var keys = {};
+  bindInput(s, keys);
+  var ctx = document.getElementById('cv').getContext('2d');
+
+  function presetBuilt() {
+    s.built.hut = true; s.built.trap = true; s.built.torch = true; s.built.stove = true;
+    s.inv.root = 5; s.inv.reed = 6; s.inv.peat = 3; s.inv.crab = 4; s.inv.rope = 1;
+  }
+  if (scene === 'cover') {
+    s.dayTime = 0.30; presetBuilt(); s.health = 88; s.hunger = 74;
+    s.player.x = 560; s.player.y = 400;
+    s.crocs[0].x = 955; s.crocs[0].y = 520; s.crocs[0].state = 'stalk';
+    s.message = 'Day in the Gloammire: hut raised, traps set — but eyes watch from the water.';
+  } else if (scene === 'night') {
+    s.dayTime = 0.80; presetBuilt(); s.nightsSurvived = 2; s.health = 76; s.hunger = 58;
+    s.player.x = 600; s.player.y = 380;
+    s.crocs[0].x = 700; s.crocs[0].y = 430; s.crocs[0].state = 'ashore';
+    s.crocs[1].x = 420; s.crocs[1].y = 300; s.crocs[1].state = 'ashore';
+    s.message = 'Night: crocodiles come ashore. Only the reed torch holds back the poison fog.';
+  } else if (scene === 'craft') {
+    s.dayTime = 0.34; s.built.hut = true; s.built.trap = true; s.built.stove = true;
+    s.inv.root = 6; s.inv.reed = 7; s.inv.peat = 4; s.inv.crab = 3; s.inv.rope = 1;
+    s.craftOpen = true; s.health = 92; s.hunger = 68;
+    s.player.x = 560; s.player.y = 420;
+    s.message = 'Craft at the stilt hut: spend peat as torch fuel — or save it for mud walls.';
+  } else if (scene === 'threat') {
+    s.dayTime = 0.78; s.built.torch = true; s.built.hut = true; s.nightsSurvived = 3; s.health = 47; s.hunger = 41;
+    s.inv.root = 4; s.inv.reed = 5; s.inv.peat = 2; s.inv.crab = 3; s.inv.rope = 1;
+    s.player.x = 620; s.player.y = 400; s.player.hurtFlash = 0.35;
+    s.crocs[0].x = 672; s.crocs[0].y = 402; s.crocs[0].state = 'bite';
+    s.crocs[1].x = 480; s.crocs[1].y = 330; s.crocs[1].state = 'ashore';
+    s.message = 'The mire crocodile strikes in the poison fog!';
+  }
+
+  var frozen = !!scene;
+  var last = performance.now(), acc = 0;
+  function frame(now) {
+    var dt = Math.min(0.1, (now - last) / 1000); last = now;
+    if (!frozen) {
+      acc += dt;
+      var step = 1 / 60;
+      while (acc >= step) { applyMovement(s, keys, step); updateWorld(s, step); acc -= step; }
+    } else { s.t += 0.016; }
+    drawScene(ctx, s);
+    refreshHUD(s);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>
