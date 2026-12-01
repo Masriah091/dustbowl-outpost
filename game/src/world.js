@@ -25,7 +25,7 @@ function genWorld(s) {
   }
   for (let i = 0; i < 4; i++) {
     const c = s.channels[(i + 1) % s.channels.length];
-    s.crocs.push({ x: c.x + rngRange(rng, 60, c.w - 60), y: c.y + c.h / 2, state: 'lurk', tx: 0, ty: 0, ph: rng() * 6.28, speed: rngRange(rng, 26, 40) });
+    s.crocs.push({ x: c.x + rngRange(rng, 60, c.w - 60), y: c.y + c.h / 2, state: 'lurk', tx: 0, ty: 0, ph: rng() * 6.28, speed: rngRange(rng, 26, 40), hp: 100 });
   }
   for (let i = 0; i < 7; i++) s.fogPatches.push({ x: rngRange(rng, 0, 1280), y: rngRange(rng, 0, 720), r: rngRange(rng, 90, 190), ph: rng() * 6.28 });
   s.hutSpot = { x: 640, y: 330 };

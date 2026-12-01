@@ -17,9 +17,13 @@
   #clock{font-size:13px;color:#ffd98a;margin-top:5px}
   #invbox{top:10px;right:10px;font-size:14px;text-align:right}
   #built{color:#a8d88a;margin-top:4px;font-size:13px}
-  #msg{bottom:10px;left:10px;max-width:760px;font-size:15px;color:#ffe9b0}
-  #help{bottom:10px;right:10px;font-size:12px;color:#b9c9a8;text-align:right}
-  #craft{top:150px;left:440px;width:400px;display:none;font-size:15px;line-height:1.5;z-index:5}
+  #msg{bottom:78px;left:10px;max-width:560px;font-size:15px;color:#ffe9b0}
+  #help{bottom:78px;right:10px;font-size:12px;color:#b9c9a8;text-align:right}
+  #invstrip{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:10px;background:rgba(10,22,20,0.85);border:2px solid #5d7a35;border-radius:12px;padding:8px 14px;z-index:4}
+  .chip{display:flex;align-items:center;gap:7px;background:#22371f;border:1px solid #7a9a4e;border-radius:9px;padding:6px 13px;font-size:19px;color:#e8e4d0;white-space:nowrap}
+  .chip b{color:#ffd98a;font-size:22px}
+  .chipic{font-size:25px;line-height:1}
+  #craft{top:150px;left:690px;width:380px;display:none;font-size:15px;line-height:1.5;z-index:5}
 </style>
 </head>
 <body>
@@ -33,6 +37,7 @@
   </div>
   <div class="panel" id="invbox"><div id="inv"></div><div id="built"></div></div>
   <div class="panel" id="craft"></div>
+  <div id="invstrip"></div>
   <div class="panel" id="msg"></div>
   <div class="panel" id="help">Move WASD / arrows · E gather · C craft · F eat crab<br>Survive 5 fog nights. Beware the mire crocodiles.</div>
 </div>
@@ -50,6 +55,7 @@
   var scene = params.get('scene') || '';
   var s = createState(20261130, layout);
   genWorld(s);
+  s.sceneName = scene;
   var keys = {};
   bindInput(s, keys);
   var ctx = document.getElementById('cv').getContext('2d');
@@ -61,25 +67,25 @@
   if (scene === 'cover') {
     s.dayTime = 0.30; presetBuilt(); s.health = 88; s.hunger = 74;
     s.player.x = 560; s.player.y = 400;
-    s.crocs[0].x = 955; s.crocs[0].y = 520; s.crocs[0].state = 'stalk';
-    s.message = 'Day in the Gloammire: hut raised, traps set — but eyes watch from the water.';
+    s.crocs[0].x = 700; s.crocs[0].y = 498; s.crocs[0].state = 'stalk'; s.crocs[0].hp = 100;
+    s.message = 'Day in the Gloammire: hut raised, traps set — but a mire crocodile watches from the shallows.';
   } else if (scene === 'night') {
     s.dayTime = 0.80; presetBuilt(); s.nightsSurvived = 2; s.health = 76; s.hunger = 58;
     s.player.x = 600; s.player.y = 380;
-    s.crocs[0].x = 700; s.crocs[0].y = 430; s.crocs[0].state = 'ashore';
+    s.crocs[0].x = 730; s.crocs[0].y = 445; s.crocs[0].state = 'ashore'; s.crocs[0].hp = 84;
     s.crocs[1].x = 420; s.crocs[1].y = 300; s.crocs[1].state = 'ashore';
     s.message = 'Night: crocodiles come ashore. Only the reed torch holds back the poison fog.';
   } else if (scene === 'craft') {
     s.dayTime = 0.34; s.built.hut = true; s.built.trap = true; s.built.stove = true;
     s.inv.root = 6; s.inv.reed = 7; s.inv.peat = 4; s.inv.crab = 3; s.inv.rope = 1;
     s.craftOpen = true; s.health = 92; s.hunger = 68;
-    s.player.x = 560; s.player.y = 420;
+    s.player.x = 480; s.player.y = 430;
     s.message = 'Craft at the stilt hut: spend peat as torch fuel — or save it for mud walls.';
   } else if (scene === 'threat') {
     s.dayTime = 0.78; s.built.torch = true; s.built.hut = true; s.nightsSurvived = 3; s.health = 47; s.hunger = 41;
     s.inv.root = 4; s.inv.reed = 5; s.inv.peat = 2; s.inv.crab = 3; s.inv.rope = 1;
-    s.player.x = 620; s.player.y = 400; s.player.hurtFlash = 0.35;
-    s.crocs[0].x = 672; s.crocs[0].y = 402; s.crocs[0].state = 'bite';
+    s.player.x = 580; s.player.y = 410; s.player.hurtFlash = 0.35;
+    s.crocs[0].x = 765; s.crocs[0].y = 435; s.crocs[0].state = 'bite'; s.crocs[0].hp = 62;
     s.crocs[1].x = 480; s.crocs[1].y = 330; s.crocs[1].state = 'ashore';
     s.message = 'The mire crocodile strikes in the poison fog!';
   }
